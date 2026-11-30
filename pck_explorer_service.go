@@ -63,7 +63,7 @@ func (s *PckExplorerService) startInstallProcess() {
 
 	wails.EventsEmit(s.ctx, "install_step", "Extraindo ferramentas de patch...")
 	wails.LogInfo(s.ctx, "Iniciando extração do binário pckExplorerBinZip...")
-	if err := s.unzipFromMemory(pckExplorerBinZip, tempDir, "unzip_bin_progress"); err != nil {
+	if err := s.unzipFromMemory(pckExplorerBinZip, tempDir); err != nil {
 		s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair ferramentas: %w", err))
 		return
 	}
@@ -78,7 +78,7 @@ func (s *PckExplorerService) startInstallProcess() {
 
 	wails.EventsEmit(s.ctx, "install_step", "Preparando arquivos de tradução...")
 	wails.LogInfo(s.ctx, "Iniciando extração dos arquivos de tradução (translationFilesZip)...")
-	if err := s.unzipFromMemory(translationFilesZip, tempDir, "unzip_trans_progress"); err != nil {
+	if err := s.unzipFromMemory(translationFilesZip, tempDir); err != nil {
 		s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair arquivos de tradução: %w", err))
 		return
 	}
@@ -108,7 +108,7 @@ func (s *PckExplorerService) startInstallProcess() {
 
 	wails.LogInfo(s.ctx, "Processo de patch rodando. Aguardando conclusão...")
 	go s.streamLogs(stdout, "install_log")
-	go s.streamLogs(stderr, "install_error")
+	go s.streamLogs(stderr, "install_log")
 
 	if err := cmd.Wait(); err != nil {
 		s.failAndLog(modifiedPckPath, fmt.Errorf("erro executando o patcher: %w", err))
@@ -145,34 +145,40 @@ func (s *PckExplorerService) startInstallProcess() {
 	wails.EventsEmit(s.ctx, "install_success", "Sucesso!")
 }
 
-func (s *PckExplorerService) unzipFromMemory(data []byte, dest, eventName string) error {
+func (s *PckExplorerService) unzipFromMemory(data []byte, dest string) error {
 	wails.LogInfo(s.ctx, fmt.Sprintf("Descompactando %d bytes para %s...", len(data), dest))
 	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		return err
 	}
 
+	createdDirs := make(map[string]bool)
 	total := len(reader.File)
-	for i, f := range reader.File {
-		progress := int(float64(i+1) / float64(total) * 100)
-		wails.EventsEmit(s.ctx, eventName, progress)
 
+	for _, f := range reader.File {
 		normalizedName := strings.ReplaceAll(f.Name, "\\", "/")
-		fpath := filepath.Join(dest, normalizedName)
+		fpath := filepath.Join(dest, filepath.FromSlash(normalizedName))
 
 		isDir := f.FileInfo().IsDir() || strings.HasSuffix(normalizedName, "/")
 
 		if isDir {
-			if err := os.MkdirAll(fpath, os.ModePerm); err != nil {
-				wails.LogError(s.ctx, fmt.Sprintf("Erro ao criar estrutura de diretório para %s: %v", fpath, err))
-				return err
+			if !createdDirs[fpath] {
+				if err := os.MkdirAll(fpath, os.ModePerm); err != nil {
+					wails.LogError(s.ctx, fmt.Sprintf("Erro ao criar estrutura de diretório para %s: %v", fpath, err))
+					return err
+				}
+				createdDirs[fpath] = true
 			}
 			continue
 		}
 
-		if err := os.MkdirAll(filepath.Dir(fpath), os.ModePerm); err != nil {
-			wails.LogError(s.ctx, fmt.Sprintf("Erro ao criar diretório pai para o arquivo %s: %v", fpath, err))
-			return err
+		parentDir := filepath.Dir(fpath)
+		if !createdDirs[parentDir] {
+			if err := os.MkdirAll(parentDir, os.ModePerm); err != nil {
+				wails.LogError(s.ctx, fmt.Sprintf("Erro ao criar diretório pai para o arquivo %s: %v", fpath, err))
+				return err
+			}
+			createdDirs[parentDir] = true
 		}
 
 		outFile, err := os.OpenFile(fpath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, f.Mode())
@@ -223,29 +229,18 @@ func (s *PckExplorerService) streamLogs(pipe io.ReadCloser, eventName string) {
 	scanner := bufio.NewScanner(pipe)
 
 	var lastLine string
-	hasNewContent := false
+	var lastEmit time.Time
 
-	ticker := time.NewTicker(100 * time.Millisecond)
-	defer ticker.Stop()
-
-	go func() {
-		for scanner.Scan() {
-			rawLine := scanner.Text()
-			lastLine = strings.ReplaceAll(rawLine, "\x00", "")
-			
-			hasNewContent = true
+	for scanner.Scan() {
+		lastLine = strings.ReplaceAll(scanner.Text(), "\x00", "")
+		if time.Since(lastEmit) >= 100*time.Millisecond {
+			wails.EventsEmit(s.ctx, eventName, lastLine)
+			lastEmit = time.Now()
+			lastLine = ""
 		}
-	}()
+	}
 
-	for {
-		select {
-		case <-ticker.C:
-			if hasNewContent {
-				wails.EventsEmit(s.ctx, eventName, lastLine)
-				hasNewContent = false
-			}
-		case <-s.ctx.Done():
-			return
-		}
+	if lastLine != "" {
+		wails.EventsEmit(s.ctx, eventName, lastLine)
 	}
 }
