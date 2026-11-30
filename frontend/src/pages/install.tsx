@@ -55,8 +55,6 @@ export default function InstallPage() {
 
     return () => {
       EventsOff("install_step")
-      EventsOff("unzip_bin_progress")
-      EventsOff("unzip_trans_progress")
       EventsOff("install_log")
       EventsOff("install_error")
       EventsOff("install_success")
