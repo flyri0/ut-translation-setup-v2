@@ -40,8 +40,8 @@ import {
 import { Toaster } from "@/components/ui/sonner"
 import { useLocation } from "wouter"
 
-// TODO: substituir pelo link do .md explicando as opções de debug
-const DEBUG_DOCS_URL = "https://github.com/flyri0/ut-translation-setup-v2"
+const DEBUG_DOCS_URL =
+  "https://github.com/flyri0/ut-translation-setup-v2/blob/main/DEBUG.md"
 
 function formatSize(bytes: number): string {
   const gb = bytes / 1024 ** 3
