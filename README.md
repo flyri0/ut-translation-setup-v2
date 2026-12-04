@@ -1,10 +1,33 @@
 # 🇧🇷 Tradução PT-BR: Until Then
 
-Esta tradução foi feita com carinho por fãs, para que mais pessoas possam desfrutar de Until Then em nosso belíssimo idioma.
+<img src="docs/utbr-icon.png" align="right" width="165" alt="Tradução PT-BR: Until Then" />
 
-Esperamos que esta jornada emocione você tanto quanto nos emocionou.
+Instalador da tradução feita por fãs para *Until Then*, desenvolvida com carinho para que mais pessoas possam desfrutar desse jogo em nosso belíssimo português!
 
----
+- **Download:** [Última versão (Releases)](https://github.com/flyri0/ut-translation-setup-v2/releases/latest)
+- **Documentação:** [Bíblia de Tradução](https://app.notion.com/p/B-blia-de-Tradu-o-Until-Then-30d34b5540198077b691d65adaab9bf6) · [Opções de Debug](docs/DEBUG.md)
+- **Comunidade & Suporte:** [Discord](https://discord.com/invite/6PHQvSDaHk) · [Tópico na Steam](https://steamcommunity.com/app/1574820/discussions/0/601896014188679619/) · [Guia da Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3558134914)
+
+<br clear="right"/>
+
+## ⚙️ Sobre o Instalador
+
+> "Por que um instalador? Eu sei passar arquivos de lá pra cá, não é tão difícil!"
+
+Boa pergunta! Não é só por conveniência, embora também seja um atrativo. Acontece que jogos feitos na [**Godot Engine**](https://github.com/godotengine/godot) empacotam todos os seus recursos em um único arquivo `.pck`.
+
+> "Ótimo! Me veja um desses `.pck`, então, por favor!"
+
+Não tão rápido! Este arquivo pesa 3,24GB... sozinho ele representa ~97,3% do tamanho do jogo. Em alguns lugares, isso se chama pirataria e certamente não é a melhor forma de fazer isso. Por conta disso e mais um pouco que o instalador existe, ele automatiza o processo de aplicar **apenas os arquivos modificados** diretamente sobre o seu `.pck`, poupando a sua internet e meu réu primário.
+
+Desenvolvido em **Go** com **Wails** e **React**, o instalador compila tudo em um único executável. Por baixo dos panos, ele:
+
+1. Procura o `UntilThen.pck` nas pastas da Steam (ou manualmente, caso não encontre) e identifica se é versão completa ou a de demonstração;
+2. Verifica se o disco em questão tem espaço livre suficiente (limpe esse disco!);
+3. Checa se foi solicitado fazer backcup do arquivo original e/ou ativar as [opções de debug](docs/DEBUG.md);
+4. Extrai o [`Godot PCK Explorer`](https://github.com/DmitriySalnikov/GodotPCKExplorer) e todos os arquivos necessários em uma pasta temporária. Ocorre na seguinte ordem: `full` -> `demo` -> `debug`;
+5. Gera um novo `.pck` substituindo os arquivos modificados;
+6. Faz backup (se solicitado) e fica no lugar do `.pck` original. [Tipo isso](https://www.youtube.com/watch?v=0gU35Tgtlmg), com a diferença que dá certo.
 
 ## 🐧 Suporte para Linux (Dependências)
 
@@ -36,13 +59,21 @@ sudo zypper install libwebkit2gtk-4_1-0
 
 ## 👥 Créditos
 
-- Bernardo Hoffmann (PitterG4) - Tradução e Instalador
-- Gabriel Araújo (Percival) - Tradução
-- Lucas Silva (Lucasxt) - Tradução
-- Eduarda Albuquerque (Yubi) - Tradução
-- Cecília (Ceci) - Tradução
-- Francisco Lyrio (flyri0) - Instalador
+- **Bernardo Hoffmann (PitterG4)** — Direção do Projeto, Tradução, Revisão e Instalador
+- **Gabriel Araújo (Percival)** — Tradução e Revisão
+- **Cecília (Ceci)** — Tradução e Revisão
+- **Eduarda Albuquerque (Yubi)** — Tradução e Revisão
+- **Lucas Silva (Lucasxt)** — Tradução
+- **Francisco Lyrio (flyri0)** — Desenvolvimento do Instalador
+
+### 🤝 Agradecimentos Especiais
+
+- **[Francisco Lyrio (flyri0)](https://github.com/flyri0)**: Esse cara é um herói!! Pegou a ideia do instalador inicial, reconstruiu em Python/PyQt e depois reconstruiu *de novo* em Go + Wails (qual será, né?).
+- **[Dmitriy Salnikov](https://github.com/DmitriySalnikov)**: Um agradecimento gigantesco por criar o [Godot PCK Explorer](https://dmitriysalnikov.itch.io/godot-pck-explorer) e o [Inkcpp Localization Editor](https://dmitriysalnikov.itch.io/inkcpp-localization-editor). Sem eles, quase tudo utilizado aqui seria impossível -- ou insamanete difícil. Sério, você é incrível! `=^)`.
+- **[Artemiuiui (GameVerbal)](https://t.me/GameVerbal)**: Pela imensa ajuda com toda a parte técnica da interface do jogo, fornecendo o arquivo sem o qual seria impossível traduzir a UI.
+
+*(Os créditos completos com maiores detalhes estão na [Bíblia de Tradução](https://app.notion.com/p/B-blia-de-Tradu-o-Until-Then-30d34b5540198077b691d65adaab9bf6)! Dê uma olhada.)*
 
 ## ⚖️ Aviso Legal
 
-Este é um projeto **não oficial** feito por fãs e não possui fins lucrativos. Todos os direitos sobre o jogo _Until Then_ pertencem aos seus respectivos desenvolvedores e editores. Por favor, apoie os criadores originais comprando o jogo oficial em sua plataforma de preferência.
+Este é um projeto **não oficial** feito por fãs e não possui fins lucrativos. Todos os direitos sobre o jogo *Until Then* pertencem aos seus respectivos desenvolvedores e editores. Por favor, apoie os criadores originais comprando o jogo oficial em sua plataforma de preferência.
