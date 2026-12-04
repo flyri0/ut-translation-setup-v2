@@ -1,4 +1,4 @@
-# O que são as opções de Debug?
+# O que são as opções de debug?
 
 São ferramentas que os desenvolvedores criaram durante a criação do jogo, são quase cheats. Claro, não é destinado aos jogadores e elas ficam desativadas por padrão, mas dei um jeito e aqui estamos nós. 😜
 
@@ -100,7 +100,7 @@ Aqui você tem três abas: câmera, gráficos e prof. de campo. Uma breve descri
 - **Suavização:**
   - **Suaviz. perto:** suavidade da transição entre a área nítida e borrada;
   - **Suaviz. fundo:** suavidade da transição entre a área nítida e... você já entendeu, né?
-- **Intensidade:** Grau de desfoque, é a única opção dessa aba que não está atrelada nem à perto, nem à longe, vale para ambas.
+- **Intensidade:** grau de desfoque, é a única opção dessa aba que não está atrelada nem à perto, nem à longe, vale para ambas.
 
 Agora, faça a sua arte! Deixe o Ridel orgulhoso. 🫡
 
@@ -114,7 +114,7 @@ Como já mencionado, basta apertar **F9** para abrir. Já dentro, você pode usa
 
 > "Beleza, mas comandos, que é bom, nada. E daí?"
 
-Acalme-se pequeno gafanhoto, agora as coisas vão começar a ficar interessantes.
+Acalme-se, pequeno gafanhoto, agora as coisas vão começar a ficar interessantes.
 
 #### Comandos gerais
 
