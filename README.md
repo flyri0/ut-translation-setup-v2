@@ -18,13 +18,13 @@ Boa pergunta! Não é só por conveniência, embora também seja um atrativo. Ac
 
 > "Ótimo! Me veja um desses `.pck`, então, por favor!"
 
-Não tão rápido! Este arquivo pesa 3,24GB... sozinho ele representa ~97,3% do tamanho do jogo. Em alguns lugares isso se chama pirataria e certamente não é a melhor saída. Por conta disso e mais um pouco que o instalador existe, ele automatiza o processo de aplicar **apenas os arquivos modificados** diretamente sobre o seu `.pck`, poupando a sua internet e meu réu primário.
+Não tão rápido! Este arquivo pesa 3,24 GB... sozinho ele representa ~97,3% do tamanho do jogo. Em alguns lugares isso se chama pirataria e certamente não é a melhor saída. Por conta disso e mais um pouco que o instalador existe, ele automatiza o processo de aplicar **apenas os arquivos modificados** diretamente sobre o seu `.pck`, poupando a sua internet e meu réu primário.
 
 Desenvolvido em **Go** com **Wails** e **React**, o instalador compila tudo em um único executável. Por baixo dos panos, ele:
 
 1. Procura o `UntilThen.pck` nas pastas da Steam (ou manualmente, caso não encontre) e identifica se é versão completa ou a de demonstração;
 2. Verifica se o disco em questão tem espaço livre suficiente (limpe esse disco!);
-3. Checa se foi solicitado fazer backcup do arquivo original e/ou ativar as [opções de debug](docs/DEBUG.md);
+3. Checa se foi solicitado fazer backup do arquivo original e/ou ativar as [opções de debug](docs/DEBUG.md);
 4. Extrai o [`Godot PCK Explorer`](https://github.com/DmitriySalnikov/GodotPCKExplorer) e todos os arquivos necessários em uma pasta temporária. Ocorre na seguinte ordem: `full` -> `demo` -> `debug`;
 5. Gera um novo `.pck` substituindo os arquivos modificados;
 6. Faz backup (se solicitado) e fica no lugar do `.pck` original. [Tipo isso](https://www.youtube.com/watch?v=0gU35Tgtlmg), com a diferença que dá certo.
@@ -69,7 +69,7 @@ sudo zypper install libwebkit2gtk-4_1-0
 ### 🤝 Agradecimentos Especiais
 
 - **[Francisco Lyrio (flyri0)](https://github.com/flyri0)**: Esse cara é um herói!! Pegou a ideia do instalador inicial, reconstruiu em Python/PyQt e depois reconstruiu *de novo* em Go + Wails (qual será, né?).
-- **[Dmitriy Salnikov](https://github.com/DmitriySalnikov)**: Um agradecimento gigantesco por criar o [Godot PCK Explorer](https://dmitriysalnikov.itch.io/godot-pck-explorer) e o [Inkcpp Localization Editor](https://dmitriysalnikov.itch.io/inkcpp-localization-editor). Sem eles, quase tudo utilizado aqui seria impossível -- ou insamanete difícil. Sério, você é incrível! `=^)`.
+- **[Dmitriy Salnikov](https://github.com/DmitriySalnikov)**: Um agradecimento gigantesco por criar o [Godot PCK Explorer](https://dmitriysalnikov.itch.io/godot-pck-explorer) e o [Inkcpp Localization Editor](https://dmitriysalnikov.itch.io/inkcpp-localization-editor). Sem eles, quase tudo utilizado aqui seria impossível -- ou insanamente difícil. Sério, você é incrível! `=^)`
 - **[Artemiuiui (GameVerbal)](https://t.me/GameVerbal)**: Pela imensa ajuda com toda a parte técnica da interface do jogo, fornecendo o arquivo sem o qual seria impossível traduzir a UI.
 
 *(Os créditos completos com maiores detalhes estão na [Bíblia de Tradução](https://app.notion.com/p/B-blia-de-Tradu-o-Until-Then-30d34b5540198077b691d65adaab9bf6)! Dê uma olhada.)*
