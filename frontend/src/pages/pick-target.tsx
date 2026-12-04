@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react"
-import { FaFileArrowDown, FaFolderOpen, FaFile } from "react-icons/fa6"
+import {
+  FaChevronLeft,
+  FaFileArrowDown,
+  FaFolderOpen,
+  FaFile,
+} from "react-icons/fa6"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -22,6 +27,7 @@ import {
   CheckFreeSpace,
   SaveSettings,
 } from "../../wailsjs/go/main/PickTargetService"
+import { BrowserOpenURL } from "../../wailsjs/runtime"
 import { toast } from "sonner"
 import {
   AlertDialog,
@@ -34,17 +40,33 @@ import {
 import { Toaster } from "@/components/ui/sonner"
 import { useLocation } from "wouter"
 
+const DEBUG_DOCS_URL =
+  "https://github.com/flyri0/ut-translation-setup-v2/blob/main/docs/DEBUG.md"
+
+function formatSize(bytes: number): string {
+  const gb = bytes / 1024 ** 3
+  if (gb >= 1) {
+    return `${gb.toFixed(1).replace(".", ",")} GB`
+  }
+  const mb = Math.ceil(bytes / 1024 ** 2)
+  return `${mb} MB`
+}
+
 export default function PickTargetPage() {
   const [, navigate] = useLocation()
   const [targetPath, setTargetPath] = useState<string>("")
   const [isDemo, setIsDemo] = useState<boolean>(false)
   const [isBackupChecked, setIsBackupChecked] = useState<boolean>(false)
+  const [isDebugChecked, setIsDebugChecked] = useState<boolean>(false)
+  const [canBackup, setCanBackup] = useState<boolean>(true)
+  const [fileSizeBytes, setFileSizeBytes] = useState<number>(0)
+  const [requiredInstallBytes, setRequiredInstallBytes] = useState<number>(0)
+  const [requiredBackupBytes, setRequiredBackupBytes] = useState<number>(0)
   const [isSpaceDialogOpen, setIsSpaceDialogOpen] = useState<boolean>(false)
   const [isValid, setIsValid] = useState<boolean>(false)
-  const [isCheckingSpace, setIsCheckingSpace] = useState<boolean>(false)
 
   async function handleInstallButton() {
-    SaveSettings(targetPath, isDemo, isBackupChecked)
+    await SaveSettings(targetPath, isDemo, isBackupChecked, isDebugChecked)
     navigate("/install")
   }
 
@@ -56,16 +78,27 @@ export default function PickTargetPage() {
     setTargetPath(path)
     setIsDemo(isDemo)
 
-    const hasSpace = await CheckFreeSpace(path)
+    const space = await CheckFreeSpace(path)
+    setFileSizeBytes(space.fileSizeBytes)
+    setRequiredInstallBytes(space.requiredInstallBytes)
+    setRequiredBackupBytes(space.requiredBackupBytes)
+    setCanBackup(space.canBackup)
 
-    if (!hasSpace) {
+    if (!space.canBackup) {
+      setIsBackupChecked(false)
+    }
+
+    if (!space.hasSpace) {
       setIsSpaceDialogOpen(true)
       setIsValid(false)
     } else {
       setIsValid(true)
       if (autoFound) {
-        toast.success("Instalação encontrada automaticamente", {
-          description: "Detectamos uma instalação do Until Then na Steam.",
+        toast.success("Instalação encontrada", {
+          id: "quick-find",
+          description: isDemo
+            ? "Versão demo do Until Then encontrada na Steam."
+            : "Until Then encontrado na Steam.",
           position: "top-center",
         })
       }
@@ -88,11 +121,18 @@ export default function PickTargetPage() {
   }
 
   async function handleRetrySpaceCheck() {
-    setIsCheckingSpace(true)
-    const hasSpace = await CheckFreeSpace(targetPath)
-    setIsCheckingSpace(false)
+    const space = await CheckFreeSpace(targetPath)
 
-    if (hasSpace) {
+    setFileSizeBytes(space.fileSizeBytes)
+    setRequiredInstallBytes(space.requiredInstallBytes)
+    setRequiredBackupBytes(space.requiredBackupBytes)
+    setCanBackup(space.canBackup)
+
+    if (!space.canBackup) {
+      setIsBackupChecked(false)
+    }
+
+    if (space.hasSpace) {
       setIsSpaceDialogOpen(false)
       setIsValid(true)
     } else {
@@ -106,6 +146,10 @@ export default function PickTargetPage() {
     setIsSpaceDialogOpen(false)
     setTargetPath("")
     setIsValid(false)
+    setIsBackupChecked(false)
+    setIsDebugChecked(false)
+    setFileSizeBytes(0)
+    setCanBackup(true)
   }
 
   useEffect(() => {
@@ -126,12 +170,23 @@ export default function PickTargetPage() {
   return (
     <>
       <Toaster />
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => navigate("/")}
+        aria-label="Voltar"
+        className="fixed top-4 left-4 text-muted-foreground hover:cursor-pointer hover:text-foreground"
+      >
+        <FaChevronLeft />
+      </Button>
       <div className="mx-17 flex h-dvh flex-col justify-center select-none">
         <FieldGroup>
           <Field>
-            <FieldLabel>Instalação do jogo</FieldLabel>
+            <FieldLabel className="mb-1 text-lg font-semibold">
+              Instalação do jogo
+            </FieldLabel>
             <FieldDescription>
-              Selecione o arquivo UntilThen.pck na pasta do jogo
+              Selecione o arquivo UntilThen.pck na pasta do jogo.
             </FieldDescription>
             <ButtonGroup>
               <InputGroup>
@@ -162,32 +217,86 @@ export default function PickTargetPage() {
             <FieldDescription className="h-5">
               {isValid && (
                 <span className="font-medium text-emerald-500">
-                  Arquivo UntilThen.pck validado com sucesso.
+                  Arquivo UntilThen.pck validado com sucesso!
+                  {isDemo ? " Versão demo." : ""}
                 </span>
               )}
             </FieldDescription>
           </Field>
 
-          <Field orientation="horizontal">
-            <Checkbox
-              checked={isBackupChecked}
-              onCheckedChange={(value: boolean) => setIsBackupChecked(value)}
-            />
-            <FieldContent>
-              <FieldTitle>Criar cópia de segurança</FieldTitle>
-              <FieldDescription className="w-3/5">
-                Salva uma cópia do arquivo original para restaurar
-				o idioma padrão (ocupa 2 GB adicionais).
-              </FieldDescription>
-            </FieldContent>
-          </Field>
+          <div className="flex flex-col gap-3.5">
+            <Field orientation="horizontal">
+              <Checkbox
+                checked={isBackupChecked}
+                disabled={!isValid || !canBackup}
+                onCheckedChange={(value: boolean) => setIsBackupChecked(value)}
+              />
+              <FieldContent>
+                <FieldTitle className="flex items-center gap-2">
+                  <span
+                    className={
+                      !isValid
+                        ? "opacity-50"
+                        : !canBackup
+                          ? "line-through opacity-50"
+                          : undefined
+                    }
+                  >
+                    Criar cópia de segurança
+                  </span>
+                  {isValid && !canBackup ? (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      (Requer {formatSize(requiredBackupBytes)} livres)
+                    </span>
+                  ) : (
+                    fileSizeBytes > 0 && (
+                      <span
+                        className={`text-xs font-normal text-muted-foreground transition-opacity duration-100 ${
+                          isBackupChecked ? "opacity-100" : "opacity-0"
+                        }`}
+                      >
+                        (ocupa {formatSize(fileSizeBytes)} adicionais)
+                      </span>
+                    )
+                  )}
+                </FieldTitle>
+                <FieldDescription className="w-3/5">
+                  Guarda o arquivo original caso queira recuperar o idioma
+                  padrão.
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+
+            <Field orientation="horizontal">
+              <Checkbox
+                checked={isDebugChecked}
+                disabled={!isValid}
+                onCheckedChange={(value: boolean) => setIsDebugChecked(value)}
+              />
+              <FieldContent>
+                <FieldTitle className={!isValid ? "opacity-50" : undefined}>
+                  Ativar opções de debug
+                </FieldTitle>
+                <FieldDescription className="w-3/5">
+                  Libera as ferramentas de desenvolvedor no jogo.{" "}
+                  <button
+                    type="button"
+                    onClick={() => BrowserOpenURL(DEBUG_DOCS_URL)}
+                    className="underline hover:cursor-pointer hover:text-foreground"
+                  >
+                    Veja mais aqui.
+                  </button>
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+          </div>
         </FieldGroup>
 
         <Button
           disabled={!isValid}
           onClick={handleInstallButton}
           size="lg"
-          className="mt-5 w-full hover:cursor-pointer"
+          className="mt-7 w-full hover:cursor-pointer"
         >
           <FaFileArrowDown />
           Iniciar Instalação
@@ -195,25 +304,25 @@ export default function PickTargetPage() {
 
         <AlertDialog
           open={isSpaceDialogOpen}
-          onOpenChange={setIsSpaceDialogOpen}
+          onOpenChange={(open) => {
+            if (!open) handleCancelSpaceCheck()
+          }}
         >
-          <AlertDialogContent>
+          <AlertDialogContent onOverlayClick={handleCancelSpaceCheck}>
             <AlertDialogHeader>
               <AlertDialogTitle>Espaço em disco insuficiente</AlertDialogTitle>
               <AlertDialogDescription>
-                O local selecionado não tem os <strong>5GB</strong> de espaço
-                livre necessários. Libere espaço no disco e tente novamente.
+                O disco onde o jogo está instalado não tem os{" "}
+                <strong>{formatSize(requiredInstallBytes)}</strong> livres
+                necessários. Libere espaço nele e tente novamente.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <Button variant="outline" onClick={handleCancelSpaceCheck}>
                 Cancelar
               </Button>
-              <Button
-                disabled={isCheckingSpace}
-                onClick={handleRetrySpaceCheck}
-              >
-                {isCheckingSpace ? "Verificando..." : "Tentar Novamente"}
+              <Button onClick={handleRetrySpaceCheck}>
+                Tentar Novamente
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>

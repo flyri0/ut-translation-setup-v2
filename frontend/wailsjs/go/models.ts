@@ -18,6 +18,26 @@ export namespace main {
 	        this.error = source["error"];
 	    }
 	}
+	export class SpaceCheckResult {
+	    hasSpace: boolean;
+	    canBackup: boolean;
+	    fileSizeBytes: number;
+	    requiredInstallBytes: number;
+	    requiredBackupBytes: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SpaceCheckResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.hasSpace = source["hasSpace"];
+	        this.canBackup = source["canBackup"];
+	        this.fileSizeBytes = source["fileSizeBytes"];
+	        this.requiredInstallBytes = source["requiredInstallBytes"];
+	        this.requiredBackupBytes = source["requiredBackupBytes"];
+	    }
+	}
 
 }
 

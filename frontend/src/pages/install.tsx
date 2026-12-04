@@ -55,8 +55,6 @@ export default function InstallPage() {
 
     return () => {
       EventsOff("install_step")
-      EventsOff("unzip_bin_progress")
-      EventsOff("unzip_trans_progress")
       EventsOff("install_log")
       EventsOff("install_error")
       EventsOff("install_success")
@@ -64,9 +62,11 @@ export default function InstallPage() {
   }, [])
 
   useEffect(() => {
-    if (scrollViewportRef.current) {
-      scrollViewportRef.current.scrollTop =
-        scrollViewportRef.current.scrollHeight
+    const viewport = scrollViewportRef.current?.querySelector(
+      '[data-slot="scroll-area-viewport"]'
+    )
+    if (viewport) {
+      viewport.scrollTop = viewport.scrollHeight
     }
   }, [logs])
 
@@ -105,21 +105,22 @@ export default function InstallPage() {
         </div>
       </ScrollArea>
 
-      {status !== "installing" && (
-        <button
-          className="mt-4 rounded bg-primary px-6 py-2 text-primary-foreground transition-opacity hover:cursor-pointer"
-          onClick={() => {
-            if (status === "success") {
-              navigate("/finished")
-              return
-            }
+      <button
+        disabled={status === "installing"}
+        className={`mt-4 rounded bg-primary px-6 py-2 text-primary-foreground transition-opacity hover:cursor-pointer ${
+          status === "installing" ? "invisible pointer-events-none" : ""
+        }`}
+        onClick={() => {
+          if (status === "success") {
+            navigate("/finished")
+            return
+          }
 
-            Quit()
-          }}
-        >
-          {status === "success" ? "Concluir" : "Fechar Instalador"}
-        </button>
-      )}
+          Quit()
+        }}
+      >
+        {status === "error" ? "Fechar Instalador" : "Concluir"}
+      </button>
     </div>
   )
 }

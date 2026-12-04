@@ -21,6 +21,14 @@ type FileValidationResult struct {
 	Error  string `json:"error,omitempty"` // "not_found" | "not_selected" | "invalid_file"
 }
 
+type SpaceCheckResult struct {
+	HasSpace             bool   `json:"hasSpace"`
+	CanBackup            bool   `json:"canBackup"`
+	FileSizeBytes        uint64 `json:"fileSizeBytes"`
+	RequiredInstallBytes uint64 `json:"requiredInstallBytes"`
+	RequiredBackupBytes  uint64 `json:"requiredBackupBytes"`
+}
+
 type PickTargetService struct {
 	ctx   context.Context
 	state *InstallerState
@@ -83,33 +91,50 @@ func (s *PickTargetService) OpenFilePicker() FileValidationResult {
 	return s.validateFile(path)
 }
 
-func (s *PickTargetService) CheckFreeSpace(path string) bool {
+func (s *PickTargetService) CheckFreeSpace(path string) SpaceCheckResult {
 	if path == "" {
-		return false
+		return SpaceCheckResult{}
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		wails.LogError(s.ctx, fmt.Sprintf("Erro ao obter tamanho do arquivo %s: %v", path, err))
+		return SpaceCheckResult{}
 	}
 
 	dir := filepath.Dir(path)
 	usage, err := disk.Usage(dir)
 	if err != nil {
 		wails.LogError(s.ctx, fmt.Sprintf("Erro ao verificar espaço em disco no diretório %s: %v", dir, err))
-		return false
+		return SpaceCheckResult{}
 	}
 
-	const requiredBytes uint64 = 5368709120
-	hasSpace := usage.Free >= requiredBytes
+	const safetyMargin uint64 = 50 * 1024 * 1024 // 50 MB
+	fileSize := uint64(info.Size())
+	requiredInstall := fileSize + safetyMargin
+	requiredBackup := (fileSize * 2) + safetyMargin
+
+	hasSpace := usage.Free >= requiredInstall
+	canBackup := usage.Free >= requiredBackup
 
 	if !hasSpace {
-		wails.LogWarning(s.ctx, fmt.Sprintf("Espaço insuficiente. Requerido: %d, Disponível: %d em %s", requiredBytes, usage.Free, dir))
+		wails.LogWarning(s.ctx, fmt.Sprintf("Espaço insuficiente. Requerido: %d, Disponível: %d em %s", requiredInstall, usage.Free, dir))
 	} else {
-		wails.LogInfo(s.ctx, fmt.Sprintf("Espaço em disco validado com sucesso em: %s", dir))
+		wails.LogInfo(s.ctx, fmt.Sprintf("Espaço em disco validado em: %s (Backup disponível: %t)", dir, canBackup))
 	}
 
-	return hasSpace
+	return SpaceCheckResult{
+		HasSpace:             hasSpace,
+		CanBackup:            canBackup,
+		FileSizeBytes:        fileSize,
+		RequiredInstallBytes: requiredInstall,
+		RequiredBackupBytes:  requiredBackup,
+	}
 }
 
-func (s *PickTargetService) SaveSettings(path string, isDemo bool, makeBackup bool) {
-	wails.LogInfo(s.ctx, fmt.Sprintf("Salvando estado da instalação [Path: %s, Demo: %t, Backup: %t]", path, isDemo, makeBackup))
-	s.state.SetState(path, isDemo, makeBackup)
+func (s *PickTargetService) SaveSettings(path string, isDemo bool, makeBackup bool, enableDebug bool) {
+	wails.LogInfo(s.ctx, fmt.Sprintf("Salvando estado da instalação [Path: %s, Demo: %t, Backup: %t, Debug: %t]", path, isDemo, makeBackup, enableDebug))
+	s.state.SetState(path, isDemo, makeBackup, enableDebug)
 }
 
 func (s *PickTargetService) validateFile(path string) FileValidationResult {
