@@ -6,7 +6,7 @@ Instalador da tradução feita por fãs para *Until Then*, desenvolvida com cari
 
 - **Download:** [Última versão (Releases)](https://github.com/flyri0/ut-translation-setup-v2/releases/latest)
 - **Documentação:** [Bíblia de Tradução](https://app.notion.com/p/B-blia-de-Tradu-o-Until-Then-30d34b5540198077b691d65adaab9bf6) · [Opções de Debug](docs/DEBUG.md)
-- **Comunidade & Suporte:** [Discord](https://discord.com/invite/6PHQvSDaHk) · [Tópico na Steam](https://steamcommunity.com/app/1574820/discussions/0/601896014188679619/) · [Guia da Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3558134914)
+- **Comunidade & Suporte:** [Discord](https://discord.com/invite/6PHQvSDaHk) · [Tópico na Steam](https://steamcommunity.com/app/1574820/discussions/0/601896014188679619/) · [Guia na Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3558134914)
 
 <br clear="right"/>
 
@@ -18,7 +18,7 @@ Boa pergunta! Não é só por conveniência, embora também seja um atrativo. Ac
 
 > "Ótimo! Me veja um desses `.pck`, então, por favor!"
 
-Não tão rápido! Este arquivo pesa 3,24GB... sozinho ele representa ~97,3% do tamanho do jogo. Em alguns lugares, isso se chama pirataria e certamente não é a melhor forma de fazer isso. Por conta disso e mais um pouco que o instalador existe, ele automatiza o processo de aplicar **apenas os arquivos modificados** diretamente sobre o seu `.pck`, poupando a sua internet e meu réu primário.
+Não tão rápido! Este arquivo pesa 3,24GB... sozinho ele representa ~97,3% do tamanho do jogo. Em alguns lugares isso se chama pirataria e certamente não é a melhor saída. Por conta disso e mais um pouco que o instalador existe, ele automatiza o processo de aplicar **apenas os arquivos modificados** diretamente sobre o seu `.pck`, poupando a sua internet e meu réu primário.
 
 Desenvolvido em **Go** com **Wails** e **React**, o instalador compila tudo em um único executável. Por baixo dos panos, ele:
 
