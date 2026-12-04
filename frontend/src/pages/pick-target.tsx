@@ -41,7 +41,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { useLocation } from "wouter"
 
 const DEBUG_DOCS_URL =
-  "https://github.com/flyri0/ut-translation-setup-v2/blob/main/DEBUG.md"
+  "https://github.com/flyri0/ut-translation-setup-v2/blob/main/docs/DEBUG.md"
 
 function formatSize(bytes: number): string {
   const gb = bytes / 1024 ** 3
