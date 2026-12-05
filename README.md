@@ -57,6 +57,31 @@ sudo pacman -S webkit2gtk-4.1
 sudo zypper install libwebkit2gtk-4_1-0
 ```
 
+## 🛠️ Como compilar
+### Eu preciso?
+Depende, você quer? Porque precisar, ninguém precisa. 
+
+Caso só queira baixar e abrir bonitinho as [releases](https://github.com/flyri0/ut-translation-setup-v2/releases) são compiladas automaticamente via [Github Actions](https://github.com/flyri0/ut-translation-setup-v2/blob/main/.github/workflows/desktop-build.yaml). Mas fique à vontade para fazer por conta própria!
+
+### Você vai precisar:
+- [Go](https://go.dev/dl/) 1.25 ou superior;
+- [Node.js](https://nodejs.org/) 22 ou superior;
+- [Wails CLI v2](https://wails.io/docs/gettingstarted/installation):
+  ```bash
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  ```
+- **Linux (adicional para compilar):** `gcc`, `pkg-config`, `libgtk-3-dev` e `libwebkit2gtk-4.1-dev` (ou equivalentes da sua distro, veja aí).
+
+### E agora?
+Depois da parte chata fica fácil:
+```bash
+git clone https://github.com/flyri0/ut-translation-setup-v2.git
+cd ut-translation-setup-v2
+wails build
+```
+O `wails build` compila e gera o executável dentro de `build/bin/` com o nome de `ut-translation-setup-v2.exe`.
+
+
 ## 👥 Créditos
 
 - **Bernardo Hoffmann (PitterG4)** — Direção do Projeto, Tradução, Revisão e Instalador
