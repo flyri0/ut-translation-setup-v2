@@ -73,14 +73,13 @@ Caso só queira baixar e abrir bonitinho as [releases](https://github.com/flyri0
 - **Linux (adicional para compilar):** `gcc`, `pkg-config`, `libgtk-3-dev` e `libwebkit2gtk-4.1-dev` (ou equivalentes da sua distro, veja aí).
 
 ### E agora?
-Depois da parte chata fica fácil:
+Depois das dependências fica fácil:
 ```bash
 git clone https://github.com/flyri0/ut-translation-setup-v2.git
 cd ut-translation-setup-v2
 wails build
 ```
 O `wails build` compila e gera o executável dentro de `build/bin/` com o nome de `ut-translation-setup-v2.exe`.
-
 
 ## 👥 Créditos
 
