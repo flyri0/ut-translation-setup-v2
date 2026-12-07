@@ -10,17 +10,14 @@ Lembrando que, ao ativar, a única inclusão obrigatória é a dos atalhos -- ba
 
 ## O que isso adiciona?
 
-Muita coisa. Tchau!
-
-Mentira, aqui está um resumo das funcionalidades:
+Aqui está um resumo das funcionalidades:
 
 - Liberar todas as cenas;
 - Definir o ato atual;
 - Console de debug;
 - Modo de câmera livre;
 - Acelerar/desacelerar jogo;
-- Monitor de FPS/desempenho;
-- Pular diálogos só que melhor.
+- Monitor de FPS/desempenho.
 
 Você também pode instalar na versão demo, mas algumas dessas funcionalidades são perdidas nela (ex: definir o ato atual, já que nem o primeiro ela tem).
 
@@ -39,7 +36,7 @@ No momento em que você ativa as opções de debug eles já passam a funcionar. 
 
 #### Seguráveis
 
-- **Shift** ou **P**: Avança balões de fala/pensamento;
+- **Shift** ou **P**: Pula balões de fala/pensamento;
 - **7**: Desacelera o jogo em 0.2x;
 - **8**: Desacelera o jogo em 0.5x;
 - **9**: Acelera o jogo em 2.5x;
@@ -85,10 +82,10 @@ Aqui você tem três abas: câmera, gráficos e prof. de campo. Uma breve descri
 - **Alcance máx.:** distância máxima de renderização da câmera (objetos mais distantes que ele deixam de ser visíveis).
 
 **Gráficos:**
-- **Reflexos (SSR):** Ativa ou desativa os reflexos do jogo;
-- **Oclusão (SSAO):** Ativa ou desativa a oclusão (sombras suaves);
-- **Brilho:** Essa é fácil, né?
-- **Intensidade do Brilho:** Ainda mais fácil.
+- **Reflexos (SSR):** ativa ou desativa os reflexos do jogo;
+- **Oclusão (SSAO):** ativa ou desativa a oclusão (sombras suaves);
+- **Brilho:** essa é fácil, né?
+- **Intensidade do Brilho:** ainda mais fácil.
 
 **Profundidade de Campo:**
 - **Desfoque:**
@@ -108,7 +105,7 @@ Agora, faça a sua arte! Deixe o Ridel orgulhoso. 🫡
 
 Como já mencionado, basta apertar **F9** para abrir. Já dentro, você pode usar:
 
-- **Enter**: executar algum comando (se a linha estiver vazia ele fecha);
+- **Enter**: executar algum comando (se a linha estiver vazia o jogo explode);
 - **Ctrl** + **Enter**: quebra a linha;
 - **Alt** + **↑/↓**: navega pelo histórico.
 
@@ -131,13 +128,12 @@ Acalme-se, pequeno gafanhoto, agora as coisas vão começar a ficar interessante
 
 Inclusive, são bem úteis para o Modo de Câmera Livre. Para usar, você precisa alterar o valor dessas propriedades. Exemplo: `set config hide_npcs true`.
 
-- `hide_ingame_ui`: oculta a interface do jogo;
-- `hide_bubbles`: oculta os balões de diálogos/pensamento;
+- `hide_cursor`: oculta o cursor do mouse.
+- `hide_npcs`: oculta os npc's;
 - `hide_phone`: oculta o celular;
 - `hide_player`: oculta o personagem do jogador;
-- `hide_story_characters`: oculta os personagens da história;
-- `hide_npcs`: oculta os npc's;
-- `hide_cursor`: oculta o cursor do mouse.
+- `hide_story_chars`: oculta os personagens da história;
+
 
 #### Comandos de cena
 
