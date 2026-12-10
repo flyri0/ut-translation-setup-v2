@@ -61,6 +61,23 @@ jobs:
             echo "FINAL_BINARY_NAME=${FULL_NAME}" >> $GITHUB_ENV
           fi
 
+      - name: Set Build Version Metadata
+        shell: bash
+        run: |
+          CLEAN_VER=$(echo "${{ env.TAG_NAME }}" | sed -E 's/^v//' | grep -oE '^[0-9]+(\.[0-9]+){1,2}' || true)
+          if [ -n "$CLEAN_VER" ]; then
+            echo "Updating wails.json productVersion to $CLEAN_VER"
+            node -e '
+              const fs = require("fs");
+              const cfg = JSON.parse(fs.readFileSync("wails.json", "utf8"));
+              cfg.info = cfg.info || {};
+              cfg.info.productVersion = process.argv[1];
+              fs.writeFileSync("wails.json", JSON.stringify(cfg, null, 2) + "\n");
+            ' "$CLEAN_VER"
+          else
+            echo "Tag '${{ env.TAG_NAME }}' is not numeric; keeping default productVersion in wails.json"
+          fi
+
       - name: Build wails
         uses: dAppCore/build/actions/build/wails2@v4
         id: build
