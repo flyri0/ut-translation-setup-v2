@@ -108,9 +108,3 @@ Descer é mais fácil que subir, né? Não se preocupe, você pode voltar ao idi
 ## ⚖️ Aviso Legal
 
 Este é um projeto **não oficial** feito por fãs e não possui fins lucrativos. Todos os direitos sobre o jogo *Until Then* pertencem aos seus respectivos desenvolvedores e editores. Por favor, apoie os criadores originais comprando o jogo oficial em sua plataforma de preferência.
-
-## 🔐 Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-Consulte a política completa em [Code signing policy](docs/CODE_SIGNING_POLICY.md).
