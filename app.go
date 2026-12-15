@@ -29,8 +29,8 @@ func (a *App) startup(ctx context.Context) {
 			}
 		}
 
-		// Calculate optimal dimensions (Fraction: 0.5, Aspect Ratio: 4:3)
-		width, height := a.resizeWithRatio(activeScreen.Size.Width, activeScreen.Size.Height, 3.8, 3.0, 0.65)
+		// Calculate optimal dimensions
+		width, height := a.resizeWithRatio(activeScreen.Size.Width, activeScreen.Size.Height, 3.65, 3.0, 0.65)
 
 		wails.WindowSetSize(ctx, width, height)
 		wails.WindowCenter(ctx)
