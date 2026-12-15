@@ -1,16 +1,16 @@
 # O que exatamente são as correções e otimizações?
 
-Antes, vamos separar: as correções são feitas em cima, não da tradução, mas de bugs presentes no jogo. Isso, pois após o lançamento da DLC alguns problemas  foram introduzidos na versão base.
+Antes, vamos separar: as correções são feitas em cima, não da tradução, mas de bugs presentes no jogo. Isso, pois após o lançamento da DLC alguns problemas foram introduzidos na versão base.
 
-As otimizações se concentram em balancear melhor os presets mais baixos do jogo além de algumas melhorias de eficiência de modo geral, sem contar algumas novas opções que foram adicionadas. É **extremamente recomendável** se você tem um computador ou notebook mais antigo/simples.
+As otimizações se concentram em balancear melhor os presets mais baixos além de algumas melhorias de eficiência gerais, sem contar as novas opções gráficas adicionadas. É **extremamente recomendável** habilitar se você tem um computador mais antigo ou simples.
 
-> **Atenção:** Se você joga no **Alto** ou **Ultra** em 100% de resolução, o visual continua praticamente idêntico ao original.
+> **Atenção:** Se você joga no **Alto** ou **Ultra** em 100% de resolução, o visual continua praticamente idêntico ao original. Sério, não muda nada para você.
 
-> **Atenção 2:** Os benchmarks detalhados de desempenho (em diferentes PCs e cenas) ainda estão sendo medidos e serão adicionados aqui em breve. Mas já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
+> **Atenção 2:** Os benchmarks ainda estão bem prematuros embora os ganhos são evidentes. Já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
 
 ## O que isso muda?
 
-Tudo que é instalado se divide em quatro ramos:
+Tudo que é incluso se divide em quatro ramos:
 - Correções de bugs do jogo original;
 - Novas opções de vídeo (tela cheia sem bordas e escala de resolução 3D);
 - Presets gráficos mais bem equilibrados (abaixo do alto);
