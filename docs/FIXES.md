@@ -6,7 +6,7 @@ As otimizações se concentram em balancear melhor os presets mais baixos além 
 
 > **Atenção:** Se você joga no **Alto** ou **Ultra** em 100% de resolução, o visual continua praticamente idêntico ao original. Sério, não muda nada para você.
 
-> **Atenção 2:** Os benchmarks ainda estão bem prematuros embora os ganhos são evidentes. Já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
+> **Atenção 2:** Os benchmarks ainda estão bem prematuros embora os ganhos sejam evidentes. Já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
 
 ## O que isso muda?
 
@@ -38,7 +38,7 @@ Pequenos problemas que existem no jogo base:
 
 Por enquanto só testes rápidos feitos com o meu próprio computador. Os testes foram feitos na cena "Partida de Xadrez" (1.7b), pois conta com efeitos mais pesados de iluminação.
 
-Meu computador tem uma RTX 4060 com 8GB de VRAM, Ryzen 7 5700X e 32GB DDR4 de 3200MHz. Foi medido com o CapFrameX no Windows.
+Meu computador tem uma RTX 4060 (8GB de VRAM), Ryzen 7 5700X e 32GB (2x16GB) DDR4 de 3200MHz. Foi medido com o CapFrameX no Windows.
 
 ### Resolução nativa
 
@@ -74,4 +74,4 @@ xychart-beta
     bar [348, 311, 211, 211, 171, 171, 171]
 ```
 
-Por enquanto, é isso! Se notar qualquer bug visual ou comportamento estranho em alguma cena específica, avise para que possa ser ajustado.
+Por enquanto, é isso. Se notar qualquer bug visual ou comportamento estranho, me avise, por favor!
