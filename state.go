@@ -8,13 +8,14 @@ type InstallerState struct {
 	isDemo      bool
 	MakeBackup  bool
 	EnableDebug bool
+	EnableFixes bool
 }
 
 func NewInstallerState() *InstallerState {
 	return &InstallerState{}
 }
 
-func (s *InstallerState) SetState(path string, isDemo bool, makeBackup bool, enableDebug bool) {
+func (s *InstallerState) SetState(path string, isDemo bool, makeBackup bool, enableDebug bool, enableFixes bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -22,11 +23,12 @@ func (s *InstallerState) SetState(path string, isDemo bool, makeBackup bool, ena
 	s.isDemo = isDemo
 	s.MakeBackup = makeBackup
 	s.EnableDebug = enableDebug
+	s.EnableFixes = enableFixes
 }
 
-func (s *InstallerState) GetState() (string, bool, bool, bool) {
+func (s *InstallerState) GetState() (string, bool, bool, bool, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	return s.TargetPath, s.isDemo, s.MakeBackup, s.EnableDebug
+	return s.TargetPath, s.isDemo, s.MakeBackup, s.EnableDebug, s.EnableFixes
 }

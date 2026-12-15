@@ -41,8 +41,8 @@ func (s *PckExplorerService) RunInstallation() {
 }
 
 func (s *PckExplorerService) startInstallProcess() {
-	targetPckPath, isDemo, makeBackup, enableDebug := s.state.GetState()
-	wails.LogInfo(s.ctx, fmt.Sprintf("Parâmetros de instalação - Path: %s, Demo: %t, Backup: %t, Debug: %t", targetPckPath, isDemo, makeBackup, enableDebug))
+	targetPckPath, isDemo, makeBackup, enableDebug, enableFixes := s.state.GetState()
+	wails.LogInfo(s.ctx, fmt.Sprintf("Parâmetros de instalação - Path: %s, Demo: %t, Backup: %t, Debug: %t, Fixes: %t", targetPckPath, isDemo, makeBackup, enableDebug, enableFixes))
 
 	gameDir := filepath.Dir(targetPckPath)
 	modifiedPckPath := filepath.Join(gameDir, "ModifiedPCK.pck")
@@ -63,7 +63,7 @@ func (s *PckExplorerService) startInstallProcess() {
 
 	wails.EventsEmit(s.ctx, "install_step", "Extraindo ferramentas de patch...")
 	wails.LogInfo(s.ctx, "Iniciando extração do binário pckExplorerBinZip...")
-	if err := s.unzipFromMemory(pckExplorerBinZip, tempDir, "", ""); err != nil {
+	if err := s.unzipFromMemory(pckExplorerBinZip, tempDir, "", "", false); err != nil {
 		s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair ferramentas: %w", err))
 		return
 	}
@@ -81,27 +81,35 @@ func (s *PckExplorerService) startInstallProcess() {
 
 	if isDemo {
 		wails.LogInfo(s.ctx, "Modo Demo: extraindo Capítulo 1 da tradução completa...")
-		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "full/assets/story/1/", "full/"); err != nil {
+		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "full/assets/story/1/", "full/", false); err != nil {
 			s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair diálogos do capítulo 1: %w", err))
 			return
 		}
 
 		wails.LogInfo(s.ctx, "Modo Demo: extraindo arquivos específicos da demo...")
-		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "demo/", "demo/"); err != nil {
+		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "demo/", "demo/", false); err != nil {
 			s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair arquivos da demo: %w", err))
 			return
 		}
 	} else {
 		wails.LogInfo(s.ctx, "Modo Completo: extraindo arquivos de tradução...")
-		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "full/", "full/"); err != nil {
+		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "full/", "full/", false); err != nil {
 			s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair arquivos de tradução: %w", err))
 			return
+		}
+
+		if enableFixes {
+			wails.LogInfo(s.ctx, "Otimizações e correções habilitadas: extraindo arquivos de fixes...")
+			if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "fixes/", "fixes/", true); err != nil {
+				s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair correções e otimizações: %w", err))
+				return
+			}
 		}
 	}
 
 	if enableDebug {
 		wails.LogInfo(s.ctx, "Modo Debug habilitado: extraindo arquivos de debug...")
-		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "debug/", "debug/"); err != nil {
+		if err := s.unzipFromMemory(translationFilesZip, translationFilesPath, "debug/", "debug/", false); err != nil {
 			s.failAndLog(modifiedPckPath, fmt.Errorf("erro ao extrair arquivos de debug: %w", err))
 			return
 		}
@@ -164,7 +172,7 @@ func (s *PckExplorerService) startInstallProcess() {
 	wails.EventsEmit(s.ctx, "install_success", "Sucesso!")
 }
 
-func (s *PckExplorerService) unzipFromMemory(data []byte, dest, filterPrefix, stripPrefix string) error {
+func (s *PckExplorerService) unzipFromMemory(data []byte, dest, filterPrefix, stripPrefix string, stripFirstSubdir bool) error {
 	wails.LogInfo(s.ctx, fmt.Sprintf("Descompactando %d bytes para %s (filtro: %q)...", len(data), dest, filterPrefix))
 	reader, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
@@ -183,6 +191,14 @@ func (s *PckExplorerService) unzipFromMemory(data []byte, dest, filterPrefix, st
 
 		if stripPrefix != "" {
 			normalizedName = strings.TrimPrefix(normalizedName, stripPrefix)
+		}
+
+		if stripFirstSubdir {
+			parts := strings.SplitN(normalizedName, "/", 2)
+			if len(parts) < 2 {
+				continue
+			}
+			normalizedName = parts[1]
 		}
 
 		if normalizedName == "" {

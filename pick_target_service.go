@@ -132,9 +132,9 @@ func (s *PickTargetService) CheckFreeSpace(path string) SpaceCheckResult {
 	}
 }
 
-func (s *PickTargetService) SaveSettings(path string, isDemo bool, makeBackup bool, enableDebug bool) {
-	wails.LogInfo(s.ctx, fmt.Sprintf("Salvando estado da instalação [Path: %s, Demo: %t, Backup: %t, Debug: %t]", path, isDemo, makeBackup, enableDebug))
-	s.state.SetState(path, isDemo, makeBackup, enableDebug)
+func (s *PickTargetService) SaveSettings(path string, isDemo bool, makeBackup bool, enableDebug bool, enableFixes bool) {
+	wails.LogInfo(s.ctx, fmt.Sprintf("Salvando estado da instalação [Path: %s, Demo: %t, Backup: %t, Debug: %t, Fixes: %t]", path, isDemo, makeBackup, enableDebug, enableFixes))
+	s.state.SetState(path, isDemo, makeBackup, enableDebug, enableFixes)
 }
 
 func (s *PickTargetService) validateFile(path string) FileValidationResult {

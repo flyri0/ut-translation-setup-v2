@@ -42,6 +42,8 @@ import { useLocation } from "wouter"
 
 const DEBUG_DOCS_URL =
   "https://github.com/flyri0/ut-translation-setup-v2/blob/main/docs/DEBUG.md"
+const FIXES_DOCS_URL =
+  "https://github.com/flyri0/ut-translation-setup-v2/blob/main/docs/FIXES.md"
 
 function formatSize(bytes: number): string {
   const gb = bytes / 1024 ** 3
@@ -58,6 +60,7 @@ export default function PickTargetPage() {
   const [isDemo, setIsDemo] = useState<boolean>(false)
   const [isBackupChecked, setIsBackupChecked] = useState<boolean>(false)
   const [isDebugChecked, setIsDebugChecked] = useState<boolean>(false)
+  const [isFixesChecked, setIsFixesChecked] = useState<boolean>(false)
   const [canBackup, setCanBackup] = useState<boolean>(true)
   const [fileSizeBytes, setFileSizeBytes] = useState<number>(0)
   const [requiredInstallBytes, setRequiredInstallBytes] = useState<number>(0)
@@ -66,7 +69,13 @@ export default function PickTargetPage() {
   const [isValid, setIsValid] = useState<boolean>(false)
 
   async function handleInstallButton() {
-    await SaveSettings(targetPath, isDemo, isBackupChecked, isDebugChecked)
+    await SaveSettings(
+      targetPath,
+      isDemo,
+      isBackupChecked,
+      isDebugChecked,
+      isFixesChecked
+    )
     navigate("/install")
   }
 
@@ -91,8 +100,10 @@ export default function PickTargetPage() {
     if (!space.hasSpace) {
       setIsSpaceDialogOpen(true)
       setIsValid(false)
+      setIsFixesChecked(false)
     } else {
       setIsValid(true)
+      setIsFixesChecked(!isDemo)
       if (autoFound) {
         toast.success("Instalação encontrada", {
           id: "quick-find",
@@ -135,6 +146,7 @@ export default function PickTargetPage() {
     if (space.hasSpace) {
       setIsSpaceDialogOpen(false)
       setIsValid(true)
+      setIsFixesChecked(!isDemo)
     } else {
       toast.error("Ainda não há espaço suficiente disponivel.", {
         position: "top-center",
@@ -148,6 +160,7 @@ export default function PickTargetPage() {
     setIsValid(false)
     setIsBackupChecked(false)
     setIsDebugChecked(false)
+    setIsFixesChecked(false)
     setFileSizeBytes(0)
     setCanBackup(true)
   }
@@ -179,11 +192,11 @@ export default function PickTargetPage() {
       >
         <FaChevronLeft />
       </Button>
-      <div className="mx-17 flex h-dvh flex-col justify-center select-none">
+      <div className="mx-17 flex h-dvh flex-col justify-center pt-6 select-none">
         <FieldGroup>
           <Field>
             <FieldLabel className="mb-1 text-lg font-semibold">
-              Instalação do jogo
+              Configurar instalação
             </FieldLabel>
             <FieldDescription>
               Selecione o arquivo UntilThen.pck na pasta do jogo.
@@ -260,9 +273,48 @@ export default function PickTargetPage() {
                     )
                   )}
                 </FieldTitle>
-                <FieldDescription className="w-3/5">
+                <FieldDescription>
                   Guarda o arquivo original caso queira recuperar o idioma
-                  padrão.
+                  padrão depois.
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+
+            <Field orientation="horizontal">
+              <Checkbox
+                checked={isFixesChecked}
+                disabled={!isValid || isDemo}
+                onCheckedChange={(value: boolean) => setIsFixesChecked(value)}
+              />
+              <FieldContent>
+                <FieldTitle className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => BrowserOpenURL(FIXES_DOCS_URL)}
+                    className={`inline-flex items-center gap-1 hover:cursor-pointer hover:opacity-80 ${
+                      !isValid || isDemo ? "opacity-50" : ""
+                    }`}
+                  >
+                    <span
+                      className={
+                        isValid && isDemo
+                          ? "line-through"
+                          : "underline underline-offset-4"
+                      }
+                    >
+                      Otimizar e corrigir bugs
+                    </span>
+                    <span className="text-xs">↗</span>
+                  </button>
+                  {isValid && isDemo && (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      (Indisponível na versão demo)
+                    </span>
+                  )}
+                </FieldTitle>
+                <FieldDescription>
+                  Corrige bugs, melhora o desempenho e traz novas opções
+                  gráficas.
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -274,18 +326,22 @@ export default function PickTargetPage() {
                 onCheckedChange={(value: boolean) => setIsDebugChecked(value)}
               />
               <FieldContent>
-                <FieldTitle className={!isValid ? "opacity-50" : undefined}>
-                  Ativar opções de debug
-                </FieldTitle>
-                <FieldDescription className="w-3/5">
-                  Libera as ferramentas de desenvolvedor no jogo.{" "}
+                <FieldTitle>
                   <button
                     type="button"
                     onClick={() => BrowserOpenURL(DEBUG_DOCS_URL)}
-                    className="underline hover:cursor-pointer hover:text-foreground"
+                    className={`inline-flex items-center gap-1 hover:cursor-pointer hover:opacity-80 ${
+                      !isValid ? "opacity-50" : ""
+                    }`}
                   >
-                    Veja mais aqui.
+                    <span className="underline underline-offset-4">
+                      Ativar opções de debug
+                    </span>
+                    <span className="text-xs">↗</span>
                   </button>
+                </FieldTitle>
+                <FieldDescription>
+                  Libera as ferramentas de desenvolvedor no jogo.
                 </FieldDescription>
               </FieldContent>
             </Field>
