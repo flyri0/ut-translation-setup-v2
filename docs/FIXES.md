@@ -2,11 +2,12 @@
 
 Antes, vamos separar: as correções são feitas em cima, não da tradução, mas de bugs presentes no jogo. Isso, pois após o lançamento da DLC alguns problemas  foram introduzidos na versão base.
 
-A otimizações se concentram em balancear melhor os presets mais baixos do jogo além de algumas melhorias de eficiência de modo geral, sem contas algumas novas opções que foram adicionadas. É **extremamente recomendável** se você tem um computador ou notebook mais antigo/simples.
+As otimizações se concentram em balancear melhor os presets mais baixos do jogo além de algumas melhorias de eficiência de modo geral, sem contar algumas novas opções que foram adicionadas. É **extremamente recomendável** se você tem um computador ou notebook mais antigo/simples.
 
 > **Atenção:** Se você joga no **Alto** ou **Ultra** em 100% de resolução, o visual continua praticamente idêntico ao original.
 
 > **Atenção 2:** Os benchmarks detalhados de desempenho (em diferentes PCs e cenas) ainda estão sendo medidos e serão adicionados aqui em breve. Mas já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
+
 ## O que isso muda?
 
 Tudo que é instalado se divide em quatro ramos:
@@ -43,11 +44,12 @@ Meu computador tem uma RTX 4060 com 8GB de VRAM, Ryzen 7 5700X e 32GB DDR4 de 32
 
 | Preset                   | Jogo Padrão |  Otimizado  |  Ganho   |
 | :----------------------- | :---------: | :---------: | :------: |
-| **Muito Baixo** *(FXAA)* |   348 FPS   | **399 FPS** | **+15%** |
-| **Baixo** *(TAA)*        |   311 FPS   | **360 FPS** | **+16%** |
-| **Médio** *(MSAA 2x)*    |   211 FPS   | **234 FPS** | **+11%** |
-| **Alto** *(MSAA 2x)*     |   171 FPS   |   172 FPS   |   +1%    |
-| **Ultra** *(MSAA 2x)*    |   158 FPS   |   159 FPS   |   +1%    |
+| Muito Baixo (FXAA) |   348 FPS   |   399 FPS   |   +15%   |
+| Baixo (TAA)        |   311 FPS   |   360 FPS   |   +16%   |
+| Médio (MSAA 2x)    |   211 FPS   |   234 FPS   |   +11%   |
+| Alto (MSAA 2x)     |   171 FPS   |   172 FPS   |   +1%    |
+| Ultra (MSAA 2x)    |   158 FPS   |   159 FPS   |   +1%    |
+
 ### Alterando a escala de resolução 3D
 
 | Configuração         | Padrão (100%) | Com Escala 3D | Ganho |
@@ -56,11 +58,12 @@ Meu computador tem uma RTX 4060 com 8GB de VRAM, Ryzen 7 5700X e 32GB DDR4 de 32
 | Médio (MSAA 2x, 75%) |    211 FPS    |    357 FPS    | +70%  |
 | Alto (MSAA 2x, 85%)  |    171 FPS    |    220 FPS    | +29%  |
 | Alto (MSAA 2x, 75%)  |    171 FPS    |    261 FPS    | +53%  |
+
 ### Visualização em gráfico
 
 > "Não sei ler números..."
 
-Não se preocupe, se delicie com olhos, então! 🫡
+Não se preocupe, se delicie com os olhos, então! 🫡
 
 ```mermaid
 xychart-beta
@@ -71,4 +74,4 @@ xychart-beta
     bar [348, 311, 211, 211, 171, 171, 171]
 ```
 
-Por enquanto, é isso! Se notar qualquer bug visual ou comportamento estranho em alguma cena específica, avise para que possa ser ajustado. 🫡
+Por enquanto, é isso! Se notar qualquer bug visual ou comportamento estranho em alguma cena específica, avise para que possa ser ajustado.
