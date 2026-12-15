@@ -16,23 +16,21 @@ Tudo que é instalado se divide em quatro ramos:
 - Pequenas otimizações de shaders, CPU, espelhos e luz;
 - Leve redução do tamanho do .pck (~114 MB a menos).
 
----
 ## Correções de Bugs
 
 Pequenos problemas que existem no jogo base:
 
-- **Nome do capítulo na tela de carregamento:** Restaura a exibição do título/número do capítulo ao trocar de um capítulo para o outro;
+- **Nome do capítulo na tela de carregamento:** Restaura a exibição do título/número do capítulo ao trocar de um capítulo para o outro.
 	- ([Antes da DLC](https://youtu.be/yHGLHQg_hM8?si=nTT7f8mmyXejWxhU&t=12700) | Depois: [1](https://youtu.be/cq5HHmuGidg?si=XTwGaEvAZxPNOyym&t=3072), [2](https://youtu.be/HnBi7gG6GwA?si=R6HH_LUofMJYnq-G&t=1363), [3](https://www.youtube.com/live/j-87becqEEE?si=bqajnVGqnDKn1nnQ&t=7040))
 - **Desaparecimento dos emojis:** Sim, após a DLC eles sumiram. Foi consertado ainda em versões passadas através da tradução.
 	- ([Antes da DLC](https://youtu.be/yHGLHQg_hM8?si=uSaakaEFZwWwps4h&t=26596) | Depois: [1](https://youtu.be/RE9SCmDWYgI?si=iwz7SNUOkgX8SoDB&t=7014), [2](https://youtu.be/xTWHaru-l58?si=nsct61Ss9OerlbQe&t=764), [3](https://youtu.be/VfnAykde5jU?si=AiEKJlMn6_u8NaLk&t=14715))
-- **Minigame quebrado:** Não detalharei por questão de spoilers, mas deixava todo mundo confuso e agora está funcionando! Clique no vídeo por sua conta e risco.
+- **Minigame quebrado:** Não detalharei por questão de spoilers, mas deixava todo mundo confuso e agora está funcionando! Assista por sua conta e risco.
 	- ([Antes da DLC](https://youtu.be/yHGLHQg_hM8?si=JV6JaYdTcZGHp9cb&t=62422) | Depois: [1](https://youtu.be/nL-9RUVitoE?si=v9YhJqtwjfhHB2nv&t=54785), [2](https://youtu.be/pbrnFcFVN6Q?si=BVwIkp6XPvxOnxqs&t=3745), [3](https://youtu.be/oX-MxOC9Pu8?si=h93Nrwdg9oWyo5A6&t=2268))
----
+
 ## E o resto?
 
 É bastante coisa! Vou detalhar melhor todas as mudanças quando eu puder.
 
----
 ## Benchmarks
 
 > Também vai ter... *em breve!*
@@ -66,11 +64,11 @@ Não se preocupe, se delicie com olhos, então! 🫡
 
 ```mermaid
 xychart-beta
-    title "Padrão x Otimizado (FPS Médio, maior é melhor)"
+    title "Padrão x Otimizado -> FPS Médio"
     x-axis ["Muito Baixo", "Baixo", "Médio", "Médio 75%", "Alto", "Alto 85%", "Alto 75%"]
     y-axis "FPS" 0 --> 450
-    bar [348, 311, 211, 211, 171, 171, 171]
     bar [399, 360, 234, 357, 172, 220, 261]
+    bar [348, 311, 211, 211, 171, 171, 171]
 ```
 
 Por enquanto, é isso! Se notar qualquer bug visual ou comportamento estranho em alguma cena específica, avise para que possa ser ajustado. 🫡
