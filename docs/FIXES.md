@@ -64,9 +64,9 @@ Não se preocupe, se delicie com olhos, então! 🫡
 
 ```mermaid
 xychart-beta
-    title "Padrão x Otimizado -> FPS Médio"
+    title "Padrão (Verde) x Otimizado (Azul)"
     x-axis ["Muito Baixo", "Baixo", "Médio", "Médio 75%", "Alto", "Alto 85%", "Alto 75%"]
-    y-axis "FPS" 0 --> 450
+    y-axis "FPS Médio" 0 --> 450
     bar [399, 360, 234, 357, 172, 220, 261]
     bar [348, 311, 211, 211, 171, 171, 171]
 ```
