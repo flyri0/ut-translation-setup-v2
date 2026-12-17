@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { FaUsers } from "react-icons/fa6"
+import { FaCode, FaUsers } from "react-icons/fa6"
 import { Link } from "wouter"
 import ThemeToggle from "@/components/theme-toggle"
 import SocialButtons from "@/components/social-buttons"
@@ -8,10 +8,9 @@ export default function WelcomePage() {
   const TEAM_MEMBERS = [
     { alias: "PitterG4", name: "Bernardo Hoffmann" },
     { alias: "Percival", name: "Gabriel Araújo" },
-	{ alias: "Ceci", name: "Cecília Dourado" },
+    { alias: "Ceci", name: "Cecília Dourado" },
     { alias: "Lucasxt", name: "Lucas Silva" },
     { alias: "Yubi", name: "Eduarda Albuquerque" },
-    { alias: "flyri0", name: "Francisco Lyrio" },
   ]
 
   return (
@@ -47,6 +46,19 @@ export default function WelcomePage() {
                 <span className="text-muted-foreground">({alias})</span> {name}
               </li>
             ))}
+          </ul>
+
+          <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground md:text-base">
+            <span>
+              <FaCode />
+            </span>
+            Instalador por:
+          </p>
+          <ul className="mt-1 space-y-[3px] list-inside list-disc font-serif text-xs md:text-[15px]">
+            <li>
+              <span className="text-muted-foreground">(flyri0)</span> Francisco
+              Lyrio
+            </li>
           </ul>
         </div>
 
