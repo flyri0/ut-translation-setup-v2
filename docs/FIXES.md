@@ -19,7 +19,14 @@ Tudo que é incluso se divide em quatro ramos:
 
 ## Correções de Bugs
 
-Pequenos problemas que existem no jogo base:
+Arruma problemas presentes no jogo base, alguns introduzidos antes ou depois da DLC.
+
+### Problemas pré-DLC
+
+- **Textos desalinhados no celular:** Você não estava ficando louco, sempre esteve desalinhado. E não, nunca foi da tradução (o inglês também foi vítima), mas por conta dos acentos isso foi intensificado. Agora foi corrigido!
+- **Scroll bugado nas redes sociais:** Corrige aquele problema chato do mouse ficar prendendo o scroll. É difícil de explicar, mas confia em mim: você não quer passar por isso.
+
+### Problemas pós-DLC
 
 - **Nome do capítulo na tela de carregamento:** Restaura a exibição do título/número do capítulo ao trocar de um capítulo para o outro.
 	- ([Antes da DLC](https://youtu.be/yHGLHQg_hM8?si=nTT7f8mmyXejWxhU&t=12700) | Depois: [1](https://youtu.be/cq5HHmuGidg?si=XTwGaEvAZxPNOyym&t=3072), [2](https://youtu.be/HnBi7gG6GwA?si=R6HH_LUofMJYnq-G&t=1363), [3](https://www.youtube.com/live/j-87becqEEE?si=bqajnVGqnDKn1nnQ&t=7040))
