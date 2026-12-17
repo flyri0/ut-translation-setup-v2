@@ -75,11 +75,8 @@ jobs:
           # Hook extra para compatibilidade grafica (Wayland/AMD) e WebKit interno
           cat > AppDir/apprun-hooks/webkit-compat.sh <<'EOF'
           export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
-          if [ -d "$APPDIR/usr/lib/webkit2gtk-4.1" ]; then
-            export WEBKIT_EXEC_PATH="$APPDIR/usr/lib/webkit2gtk-4.1"
-          elif [ -d "$APPDIR/usr/libexec/webkit2gtk-4.1" ]; then
-            export WEBKIT_EXEC_PATH="$APPDIR/usr/libexec/webkit2gtk-4.1"
-          fi
+          export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          cd "$APPDIR"
           EOF
 
           PATH="$PWD/tools:$PATH" ./tools/linuxdeploy-x86_64.AppImage \
@@ -89,27 +86,40 @@ jobs:
             --icon-file AppDir/usr/share/icons/hicolor/256x256/apps/UntilThenPTBR.png \
             --plugin gtk
 
-          # Garante que os subprocessos do WebKit (WebKitWebProcess / WebKitNetworkProcess) foram incluidos
-          WEBKIT_LIBEXEC_DIR=""
-          for candidate in \
-            /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1 \
-            /usr/libexec/webkit2gtk-4.1; do
-            if [ -d "$candidate" ]; then
-              WEBKIT_LIBEXEC_DIR="$candidate"
-              break
+          # Copia subprocessos e injected-bundle do WebKit2GTK 4.1 para dentro do AppDir
+          WEBKIT_SRC_DIR="/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1"
+          mkdir -p AppDir/usr/lib/webkit2gtk-4.1
+          cp -a "$WEBKIT_SRC_DIR"/. AppDir/usr/lib/webkit2gtk-4.1/
+
+          for proc in AppDir/usr/lib/webkit2gtk-4.1/WebKit*Process; do
+            if [ -f "$proc" ]; then
+              ./tools/linuxdeploy-x86_64.AppImage --appdir AppDir --executable "$proc" || true
             fi
           done
 
-          if [ -n "$WEBKIT_LIBEXEC_DIR" ] && [ ! -f AppDir/usr/lib/webkit2gtk-4.1/WebKitWebProcess ]; then
-            echo "Copiando subprocessos WebKit de $WEBKIT_LIBEXEC_DIR..."
-            mkdir -p AppDir/usr/lib/webkit2gtk-4.1
-            cp -a "$WEBKIT_LIBEXEC_DIR"/WebKit*Process AppDir/usr/lib/webkit2gtk-4.1/ || true
-            for proc in AppDir/usr/lib/webkit2gtk-4.1/WebKit*Process; do
-              if [ -f "$proc" ]; then
-                ./tools/linuxdeploy-x86_64.AppImage --appdir AppDir --executable "$proc" || true
-              fi
-            done
-          fi
+          # Patcheia o caminho hardcoded do Ubuntu dentro da libwebkit2gtk-4.1.so* para caminho relativo
+          # (WEBKIT_EXEC_PATH e ignorado em builds sem ENABLE_DEVELOPER_MODE).
+          # Mesmo tamanho exato em bytes (40 bytes) para preservar offsets do ELF.
+          python3 -c '
+          import glob, os
+          old = b"/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1"
+          new = b"./././././././././usr/lib/webkit2gtk-4.1"
+          assert len(old) == len(new), (len(old), len(new))
+          patched = 0
+          for path in glob.glob("AppDir/usr/lib/libwebkit2gtk-4.1.so*"):
+              if os.path.islink(path) or not os.path.isfile(path):
+                  continue
+              with open(path, "rb") as f:
+                  data = f.read()
+              count = data.count(old)
+              if count > 0:
+                  data = data.replace(old, new)
+                  with open(path, "wb") as f:
+                      f.write(data)
+                  print(f"Patched {count} occurrences in {path}")
+                  patched += count
+          assert patched > 0, "Nenhuma ocorrencia do caminho hardcoded encontrada na libwebkit2gtk!"
+          '
 
       - name: Trim unused files from AppDir
         run: |
@@ -196,14 +206,16 @@ jobs:
 
           docker run --rm -v "$PWD/dist:/work" archlinux:latest bash -c '
             set -euo pipefail
-            pacman -Sy --noconfirm xorg-server-xvfb >/dev/null 2>&1
+            # Base minima de desktop/fontes (presente em qualquer distro desktop e no SteamOS),
+            # SEM instalar gtk3 nem webkit2gtk-4.1.
+            pacman -Sy --noconfirm xorg-server-xvfb fontconfig harfbuzz fribidi >/dev/null 2>&1
 
-            echo "=== Confirmando que webkit2gtk NAO esta instalado no container ==="
-            if pacman -Q webkit2gtk-4.1 2>/dev/null; then
-              echo "ERRO: webkit2gtk-4.1 nao deveria estar instalado!"
+            echo "=== Confirmando que gtk3 e webkit2gtk NAO estao instalados no container ==="
+            if pacman -Q webkit2gtk-4.1 gtk3 2>/dev/null; then
+              echo "ERRO: gtk3 ou webkit2gtk-4.1 nao deveriam estar instalados!"
               exit 1
             else
-              echo "OK: webkit2gtk-4.1 ausente (ambiente Linux limpo)."
+              echo "OK: gtk3 e webkit2gtk-4.1 ausentes (ambiente Linux limpo)."
             fi
 
             cd /tmp
