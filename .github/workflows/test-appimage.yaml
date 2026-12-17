@@ -2,15 +2,6 @@ name: Test Linux AppImage (Standalone)
 
 on:
   workflow_dispatch:
-    inputs:
-      compression:
-        description: "SquashFS compression (xz = smaller, zstd = faster startup)"
-        required: true
-        default: "xz"
-        type: choice
-        options:
-          - xz
-          - zstd
 
 jobs:
   build-appimage:
@@ -77,7 +68,7 @@ jobs:
           Comment=Instalador da traducao PT-BR para Until Then
           Exec=UntilThenPTBR
           Icon=UntilThenPTBR
-          Categories=Utility;Game;
+          Categories=Utility;
           Terminal=false
           EOF
 
@@ -162,11 +153,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          COMP="${{ inputs.compression }}"
           OUT_NAME="UntilThenPTBR-test-linux-amd64.AppImage"
 
           ./tools/appimagetool-x86_64.AppImage \
-            --comp "$COMP" \
+            --comp zstd \
             AppDir \
             "$OUT_NAME"
 
@@ -177,7 +167,7 @@ jobs:
 
           echo "### Resultado do Build AppImage (teste)" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Binário Wails puro:** \`$BIN_SIZE\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **AppImage enxuto (\`$COMP\`):** \`$APPIMAGE_SIZE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **AppImage enxuto (\`zstd\`):** \`$APPIMAGE_SIZE\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Arquivo:** \`$OUT_NAME\` (disponível em **Artifacts** abaixo)" >> "$GITHUB_STEP_SUMMARY"
 
           ls -lh build/bin/UntilThenPTBR "$OUT_NAME"
