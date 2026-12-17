@@ -50,15 +50,14 @@ jobs:
       - name: Set Binary Name
         shell: bash
         run: |
-          # Replace slashes in platform for the filename (e.g., windows/amd64 -> windows-amd64)
-          PLATFORM_STR=$(echo "${{ matrix.build.platform }}" | tr '/' '-')
-          FULL_NAME="${{ env.APP_NAME }}-${{ env.TAG_NAME }}-$PLATFORM_STR"
+          # Remove prefixo 'v' da tag para o nome do arquivo (ex: v1.3.2 -> 1.3.2)
+          VERSION_STR="${TAG_NAME#v}"
 
-          # Add .exe extension if on Windows
           if [[ "${{ matrix.build.os }}" == *"windows"* ]]; then
-            echo "FINAL_BINARY_NAME=${FULL_NAME}.exe" >> $GITHUB_ENV
+            echo "FINAL_BINARY_NAME=${APP_NAME}-${VERSION_STR}-windows.exe" >> $GITHUB_ENV
           else
-            echo "FINAL_BINARY_NAME=${FULL_NAME}" >> $GITHUB_ENV
+            echo "FINAL_BINARY_NAME=${APP_NAME}-${VERSION_STR}-linux" >> $GITHUB_ENV
+            echo "APPIMAGE_NAME=${APP_NAME}-${VERSION_STR}-linux.AppImage" >> $GITHUB_ENV
           fi
 
       - name: Set Build Version Metadata
@@ -88,6 +87,131 @@ jobs:
           go-version: "1.24"
           node-version: "22.x"
 
+      - name: Build Linux AppImage (Standalone)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          ARCH: "x86_64"
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          DEPLOY_GTK_VERSION: "3"
+          NO_STRIP: "1"
+        run: |
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            file \
+            patchelf \
+            desktop-file-utils \
+            squashfs-tools \
+            librsvg2-dev \
+            libfuse2t64 \
+            imagemagick \
+            wget
+
+          mkdir -p tools
+          wget -q -O tools/linuxdeploy-x86_64.AppImage \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          wget -q -O tools/linuxdeploy-plugin-gtk.sh \
+            https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh
+          wget -q -O tools/appimagetool-x86_64.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x tools/linuxdeploy-x86_64.AppImage tools/linuxdeploy-plugin-gtk.sh tools/appimagetool-x86_64.AppImage
+
+          mkdir -p AppDir/usr/bin
+          mkdir -p AppDir/usr/share/applications
+          mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
+          mkdir -p AppDir/apprun-hooks
+
+          cp "build/bin/${FINAL_BINARY_NAME}" AppDir/usr/bin/UntilThenPTBR
+          chmod +x AppDir/usr/bin/UntilThenPTBR
+          convert build/appicon.png -resize 256x256 AppDir/usr/share/icons/hicolor/256x256/apps/UntilThenPTBR.png
+
+          cat > AppDir/usr/share/applications/UntilThenPTBR.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=Until Then - Traducao PT-BR
+          Comment=Instalador da traducao PT-BR para Until Then
+          Exec=UntilThenPTBR
+          Icon=UntilThenPTBR
+          Categories=Utility;
+          Terminal=false
+          EOF
+
+          cat > AppDir/apprun-hooks/webkit-compat.sh <<'EOF'
+          export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
+          export LD_LIBRARY_PATH="$APPDIR/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          cd "$APPDIR"
+          EOF
+
+          PATH="$PWD/tools:$PATH" ./tools/linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --executable AppDir/usr/bin/UntilThenPTBR \
+            --desktop-file AppDir/usr/share/applications/UntilThenPTBR.desktop \
+            --icon-file AppDir/usr/share/icons/hicolor/256x256/apps/UntilThenPTBR.png \
+            --plugin gtk
+
+          # Copia subprocessos e injected-bundle do WebKit2GTK 4.1 para dentro do AppDir
+          mkdir -p AppDir/usr/lib/webkit2gtk-4.1
+          cp -a /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/. AppDir/usr/lib/webkit2gtk-4.1/
+
+          for proc in AppDir/usr/lib/webkit2gtk-4.1/WebKit*Process; do
+            if [ -f "$proc" ]; then
+              ./tools/linuxdeploy-x86_64.AppImage --appdir AppDir --executable "$proc" || true
+            fi
+          done
+
+          # Patcheia o caminho hardcoded do Ubuntu na libwebkit2gtk-4.1 para caminho relativo (40 bytes exatos)
+          python3 -c '
+          import glob, os
+          old = b"/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1"
+          new = b"./././././././././usr/lib/webkit2gtk-4.1"
+          assert len(old) == len(new), (len(old), len(new))
+          patched = 0
+          for path in glob.glob("AppDir/usr/lib/libwebkit2gtk-4.1.so*"):
+              if os.path.islink(path) or not os.path.isfile(path):
+                  continue
+              with open(path, "rb") as f:
+                  data = f.read()
+              count = data.count(old)
+              if count > 0:
+                  data = data.replace(old, new)
+                  with open(path, "wb") as f:
+                      f.write(data)
+                  patched += count
+          assert patched > 0, "Nenhuma ocorrencia do caminho hardcoded encontrada na libwebkit2gtk!"
+          '
+
+          # Remove arquivos nao usados para enxugar o AppImage
+          rm -rf AppDir/usr/lib/gstreamer-1.0 \
+                 AppDir/usr/lib/x86_64-linux-gnu/gstreamer-1.0 \
+                 AppDir/usr/share/doc \
+                 AppDir/usr/share/man \
+                 AppDir/usr/share/gtk-doc \
+                 AppDir/usr/share/info \
+                 AppDir/usr/include \
+                 AppDir/usr/share/icons/HighContrast \
+                 AppDir/usr/share/icons/Adwaita/cursors
+          if [ -d AppDir/usr/share/locale ]; then
+            find AppDir/usr/share/locale -mindepth 1 -maxdepth 1 -type d \
+              ! -name 'pt' ! -name 'pt_BR' ! -name 'en' ! -name 'en_*' \
+              -exec rm -rf {} +
+          fi
+          find AppDir/usr/lib -type f \( -name '*.a' -o -name '*.la' \) -delete
+          find AppDir/usr/lib -type f -name '*.so*' -exec strip --strip-unneeded {} + 2>/dev/null || true
+
+          ./tools/appimagetool-x86_64.AppImage --comp zstd AppDir "${APPIMAGE_NAME}"
+          chmod +x "${APPIMAGE_NAME}"
+
+      - name: Prepare Release Assets
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          cp "build/bin/${FINAL_BINARY_NAME}" release-assets/
+          if [ -n "${APPIMAGE_NAME:-}" ] && [ -f "${APPIMAGE_NAME}" ]; then
+            cp "${APPIMAGE_NAME}" release-assets/
+          fi
+
       - name: Upload to Release
         uses: softprops/action-gh-release@v2
         # Run if it's a tag push OR a manual dispatch
@@ -95,6 +219,6 @@ jobs:
         with:
           tag_name: ${{ env.TAG_NAME }}
           name: ${{ env.TAG_NAME }}
-          files: build/bin/${{ env.FINAL_BINARY_NAME }}
+          files: release-assets/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
