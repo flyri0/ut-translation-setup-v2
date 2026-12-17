@@ -40,6 +40,7 @@ jobs:
             squashfs-tools \
             librsvg2-dev \
             libfuse2t64 \
+            imagemagick \
             wget
 
           mkdir -p tools
@@ -67,7 +68,7 @@ jobs:
 
           cp build/bin/UntilThenPTBR AppDir/usr/bin/UntilThenPTBR
           chmod +x AppDir/usr/bin/UntilThenPTBR
-          cp build/appicon.png AppDir/usr/share/icons/hicolor/256x256/apps/UntilThenPTBR.png
+          convert build/appicon.png -resize 256x256 AppDir/usr/share/icons/hicolor/256x256/apps/UntilThenPTBR.png
 
           cat > AppDir/usr/share/applications/UntilThenPTBR.desktop <<'EOF'
           [Desktop Entry]
