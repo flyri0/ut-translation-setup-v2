@@ -2,18 +2,13 @@
 
 Antes, vamos separar: as correções são feitas em cima, não da tradução, mas de bugs presentes no jogo. Isso, pois após o lançamento da DLC alguns problemas foram introduzidos na versão base.
 
-As otimizações se concentram em balancear melhor os presets mais baixos além de algumas melhorias de eficiência gerais, sem contar as novas opções gráficas adicionadas. É **extremamente recomendável** habilitar se você tem um computador mais antigo ou simples.
-
-> **Atenção:** Se você joga no **Alto** ou **Ultra** em 100% de resolução, o visual continua praticamente idêntico ao original. Sério, não muda nada para você.
-
-> **Atenção 2:** Os benchmarks ainda estão bem prematuros embora os ganhos sejam evidentes. Já adianto que, em resolução nativa e presets abaixo do alto, você ganha aproximadamente **+11% a +16% de FPS** de graça.
+As otimizações se concentram em pequenas melhorias internas de eficiência (shaders e CPU) que não alteram o visual do jogo, além de novas opções de vídeo — como **Tela cheia sem bordas** e **Escala de resolução 3D** — bem úteis para quem joga em notebooks ou placas de vídeo integradas.
 
 ## O que isso muda?
 
 Tudo que é incluso se divide em quatro ramos:
 - Correções de bugs do jogo original;
 - Novas opções de vídeo (tela cheia sem bordas e escala de resolução 3D);
-- Presets gráficos mais bem equilibrados (abaixo do alto);
 - Pequenas otimizações de shaders, CPU, espelhos e luz;
 - Leve redução do tamanho do .pck (~114 MB a menos).
 
@@ -42,43 +37,3 @@ Arruma problemas presentes no jogo base, alguns introduzidos antes ou depois da 
 ## Benchmarks
 
 > Também vai ter... *em breve!*
-
-Por enquanto só testes rápidos feitos com o meu próprio computador. Os testes foram feitos na cena "Partida de Xadrez" (1.7b), pois conta com efeitos mais pesados de iluminação.
-
-Meu computador tem uma RTX 4060 (8GB de VRAM), Ryzen 7 5700X e 32GB (2x16GB) DDR4 de 3200MHz. Foi medido com o CapFrameX no Windows.
-
-### Resolução nativa
-
-| Preset                   | Jogo Padrão |  Otimizado  |  Ganho   |
-| :----------------------- | :---------: | :---------: | :------: |
-| Muito Baixo (FXAA) |   348 FPS   |   399 FPS   |   +15%   |
-| Baixo (TAA)        |   311 FPS   |   360 FPS   |   +16%   |
-| Médio (MSAA 2x)    |   211 FPS   |   234 FPS   |   +11%   |
-| Alto (MSAA 2x)     |   171 FPS   |   172 FPS   |   +1%    |
-| Ultra (MSAA 2x)    |   158 FPS   |   159 FPS   |   +1%    |
-
-### Alterando a escala de resolução 3D
-
-| Configuração         | Padrão (100%) | Com Escala 3D | Ganho |
-| -------------------- | :-----------: | :-----------: | :---: |
-| Baixo (FXAA, 85%)    |    311 FPS    |    412 FPS    | +32%  |
-| Médio (MSAA 2x, 75%) |    211 FPS    |    357 FPS    | +70%  |
-| Alto (MSAA 2x, 85%)  |    171 FPS    |    220 FPS    | +29%  |
-| Alto (MSAA 2x, 75%)  |    171 FPS    |    261 FPS    | +53%  |
-
-### Visualização em gráfico
-
-> "Não sei ler números..."
-
-Não se preocupe, se delicie com os olhos, então! 🫡
-
-```mermaid
-xychart-beta
-    title "Padrão (Verde) x Otimizado (Azul)"
-    x-axis ["Muito Baixo", "Baixo", "Médio", "Médio 75%", "Alto", "Alto 85%", "Alto 75%"]
-    y-axis "FPS Médio" 0 --> 450
-    bar [399, 360, 234, 357, 172, 220, 261]
-    bar [348, 311, 211, 211, 171, 171, 171]
-```
-
-Por enquanto, é isso. Se notar qualquer bug visual ou comportamento estranho, me avise, por favor!
